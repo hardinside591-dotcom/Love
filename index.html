@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Kanishka</title>
+    <style>
+        /* Base Styles */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Georgia', serif;
+            perspective: 1000px;
+        }
+
+        /* The Heart Container */
+        .heart-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            cursor: pointer;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            animation: pulse 1.5s infinite ease-in-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Exact 💜 Emoji Style Shape */
+        .heart-svg {
+            width: 100%;
+            height: 100%;
+            fill: #800080; /* Classic Purple */
+            filter: drop-shadow(0 0 15px rgba(128, 0, 128, 0.8));
+        }
+
+        /* "open" Text inside the heart */
+        .text-inside {
+            position: absolute;
+            z-index: 10;
+            color: #fff;
+            font-style: italic;
+            font-size: 19px;
+            letter-spacing: 1px;
+            user-select: none;
+            pointer-events: none;
+            /* Perfectly balances the text over the center of the 💜 curve */
+            transform: translateY(-8px); 
+        }
+
+        /* Heart Pulse Animation */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Particle Explosion */
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #ba55d3;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Butterfly Styles */
+        .butterfly {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            display: none;
+            transform-style: preserve-3d;
+            z-index: 5;
+        }
+
+        /* Butterfly Wings */
+        .wing {
+            position: absolute;
+            width: 20px;
+            height: 30px;
+            background: linear-gradient(135deg, #da70d6, #800080);
+            border-radius: 50% 50% 20% 50%;
+            transform-origin: right center;
+            animation: flap 0.15s infinite alternate ease-in-out;
+        }
+
+        .wing.right {
+            left: 20px;
+            border-radius: 50% 50% 50% 20%;
+            transform-origin: left center;
+            animation-name: flap-right;
+        }
+
+        @keyframes flap {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(75deg); }
+        }
+
+        @keyframes flap-right {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(-75deg); }
+        }
+
+        /* Running Text Container */
+        .marquee-container {
+            position: absolute;
+            bottom: 15%;
+            width: 100%;
+            overflow: hidden;
+            display: none;
+        }
+
+        /* Slower Running Purple Text */
+        .marquee-text {
+            display: inline-block;
+            white-space: nowrap;
+            font-size: 2.5rem;
+            color: #9370db; /* Medium Purple for premium readability on black */
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(147, 112, 219, 0.6);
+            animation: marquee 16s linear infinite; /* Slowed down from 10s to 16s */
+            padding-left: 100%;
+        }
+
+        @keyframes marquee {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* Smooth fade out class */
+        .fade-out {
+            opacity: 0 !important;
+            transform: scale(0) !important;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Center Heart (Re-drawn for the 💜 shape) -->
+    <div class="heart-container" id="heartBtn" onclick="explodeHeart()">
+        <svg class="heart-svg" viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <div class="text-inside">open</div>
+    </div>
+
+    <!-- Animated Butterfly -->
+    <div class="butterfly" id="butterfly">
+        <div class="wing left"></div>
+        <div class="wing right"></div>
+    </div>
+
+    <!-- Running Line Text (Slowed down and Purple) -->
+    <div class="marquee-container" id="message">
+        <div class="marquee-text">I love u kanishka &nbsp;&nbsp;•&nbsp;&nbsp; I love u kanishka &nbsp;&nbsp;•&nbsp;&nbsp; I love u kanishka</div>
+    </div>
+
+    <script>
+        function explodeHeart() {
+            const heart = document.getElementById('heartBtn');
+            const butterfly = document.getElementById('butterfly');
+            const message = document.getElementById('message');
+            
+            const rect = heart.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            // 1. Hide the heart
+            heart.classList.add('fade-out');
+
+            // 2. Create Purple Particle Explosion
+            for (let i = 0; i < 45; i++) {
+                createParticle(centerX, centerY);
+            }
+
+            // 3. Make Butterfly Appear and Fly Away
+            butterfly.style.display = 'block';
+            butterfly.style.left = centerX - 20 + 'px';
+            butterfly.style.top = centerY - 20 + 'px';
+            
+            animateButterfly(butterfly, centerX, centerY);
+
+            // 4. Show the slower running purple text
+            setTimeout(() => {
+                message.style.display = 'block';
+            }, 400);
+        }
+
+        function createParticle(x, y) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            document.body.appendChild(particle);
+
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = Math.random() * 6 + 4;
+            const destinationX = Math.cos(angle) * velocity * 25;
+            const destinationY = Math.sin(angle) * velocity * 25;
+
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+
+            const animation = particle.animate([
+                { transform: 'translate(0, 0)', opacity: 1 },
+                { transform: `translate(${destinationX}px, ${destinationY}px)`, opacity: 0 }
+            ], {
+                duration: 1000 + Math.random() * 500,
+                easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+            });
+
+            animation.onfinish = () => particle.remove();
+        }
+
+        function animateButterfly(bf, startX, startY) {
+            let startTime = null;
+            const duration = 4000; 
+
+            function step(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = (timestamp - startTime) / duration;
+
+                if (progress < 1) {
+                    const currentY = startY - (progress * (startY + 100)); 
+                    const currentX = startX + (Math.sin(progress * 20) * 80); 
+                    
+                    bf.style.left = currentX + 'px';
+                    bf.style.top = currentY + 'px';
+                    
+                    const angle = Math.cos(progress * 20) * 20;
+                    bf.style.transform = `rotate(${angle}deg)`;
+
+                    requestAnimationFrame(step);
+                } else {
+                    bf.remove(); 
+                }
+            }
+            requestAnimationFrame(step);
+        }
+    </script>
+</body>
+</html>
